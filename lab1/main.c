@@ -26,7 +26,6 @@ void monitor_destroy(struct Monitor* monitor) {
 void* producer_func(void* m) {
     struct Monitor* monitor = (struct Monitor*)m;
 
-    int counter = 0;
     int payload = 0;
 
     while (1) {
@@ -38,12 +37,11 @@ void* producer_func(void* m) {
             continue;
         }
 
-        payload = ++counter;
+        payload += 1;
         monitor->data = &payload;
         printf("Send event № %d\n", payload);
 
         monitor->ready = 1;
-        printf("provided\n");
         pthread_cond_signal(&monitor->cond);
         pthread_mutex_unlock(&monitor->mutex);
     }
@@ -57,11 +55,9 @@ void* consumer_func(void* m) {
         pthread_mutex_lock(&monitor->mutex);
         while (monitor->ready == 0) {
             pthread_cond_wait(&monitor->cond, &monitor->mutex);
-            printf("awoke\n");
         }
         monitor->ready = 0;
         printf("consumed event № %d\n", *(int *)monitor->data);
-        pthread_cond_signal(&monitor->cond);
         pthread_mutex_unlock(&monitor->mutex);
     }
     return NULL;
